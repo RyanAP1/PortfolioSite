@@ -8,9 +8,9 @@ A running record of dependency catch-up work: what changed, why, how it was veri
 |------|--------|--------|
 | 1 | Clear the Dependabot/Trivy backlog | Done: #105, #113, #114 |
 | 2 | Tailwind CSS 3 → 4 (drop `@astrojs/tailwind`) | Done: #115 |
-| 3 | Astro 5.18.2 → 7.5.2 | This PR |
-| 4 | Remove the Astro `.trivyignore` entries and the `dependabot.yml` astro ignore | This PR |
-| 5 | Dependabot `groups` so updates arrive as one PR per ecosystem | Next |
+| 3 | Astro 5.18.2 → 7.5.2 | Done: #116 |
+| 4 | Remove the Astro `.trivyignore` entries and the `dependabot.yml` astro ignore | Done: #116 |
+| 5 | Dependabot `groups` so updates arrive as one PR per ecosystem | This PR |
 | 6 | TypeScript 5.9 → 7.x | Once `@astrojs/check` supports it |
 
 ### Known blockers (waiting on upstream)
@@ -19,7 +19,22 @@ A running record of dependency catch-up work: what changed, why, how it was veri
 
 ---
 
-## 2026-12-19: Astro 5.18.2 → 7.5.2
+## 2026-12-19: Dependabot grouping and workflow pin fix
+
+**Why:** The Trivy deadlock happened twice (October and November–December). Grouped updates arrive as one PR per ecosystem that carries every fix at once, so that PR can pass on its own.
+
+**Changes**
+- `dependabot.yml`:
+  - npm: the `npm-security` group covers all security updates, and the `npm-minor-patch` group covers minor and patch version updates. Major bumps still get their own PRs, as Tailwind 4 and Astro 7 needed.
+  - GitHub Actions: all updates in one `actions` group. Terraform is left as is, since it has only one provider.
+- Restored `actions/upload-artifact` 7.0.2 (`cf430e0`, verified against the release tag). See the #105 correction below.
+- #117 configure-aws-credentials 6.3.3 and #118 download-artifact 8.0.2 merged separately. Both pins were checked against their release tags.
+
+**Verified:** Workflow pins on main now match the latest releases Dependabot proposed. `dependabot.yml` parses, and the groups are confirmed.
+
+---
+
+## 2026-12-19: Astro 5.18.2 → 7.5.2 (#116)
 
 **Why:** Astro 5 had a critical advisory (GHSA-26w7-cxv4-gfx2, AVIF image RCE) plus two older CVEs on `.trivyignore`, about eight lower-severity Astro alerts, and a high-severity `zod` alert. Zod 3.25 is pulled in by Astro 5, and the fix only exists in Zod 4.
 
@@ -69,6 +84,8 @@ A running record of dependency catch-up work: what changed, why, how it was veri
 - Superseded PRs closed: #93, #94, #96, #98, #100, #102, #110, #111, #112.
 
 **Verified:** CI, Deploy (dev) and the Infrastructure plan all passed on main after each merge.
+
+**Correction (found 2026-12-19):** Three workflow bumps listed above did not actually land: configure-aws-credentials 6.3.2, download-artifact 8.0.2 and upload-artifact 7.0.2. While resolving a setup-node version conflict, `git checkout --theirs` was run on `ci.yml` and `deploy.yml`. That replaces the *entire* file with one side's version, not just the conflicting lines, so the other bumps already merged into those files were discarded. GitHub still closed #93, #94 and #110 as merged because their commits are in the history. CI and deploys were unaffected, since the old pins are what they had run on before. Fixed by #117, #118 and the grouping PR. Lesson: resolve conflicts hunk by hunk, then diff the result against every branch merged in.
 
 ---
 

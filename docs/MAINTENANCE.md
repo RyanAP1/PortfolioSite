@@ -16,6 +16,8 @@ Dependabot is configured to monitor three ecosystems weekly:
 
 **Review cadence:** Dependabot PRs should be reviewed weekly (Monday).
 
+**Grouping:** npm security updates arrive as one `npm-security` PR, and npm minor/patch updates as one `npm-minor-patch` PR. GitHub Actions updates arrive as one `actions` PR. Major version bumps get their own PRs. Grouping matters because Trivy scans the entire lockfile: separate PRs each fail on the vulnerabilities the others fix, and none can merge (see [DEPENDENCY_LOG.md](DEPENDENCY_LOG.md)).
+
 **Process for Dependabot PRs:**
 1. Review the changelog/diff for breaking changes
 2. CI runs automatically (lint, scan, build) — verify it passes
