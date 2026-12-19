@@ -4,6 +4,8 @@ export interface Props {
   description?: string;
 }
 
+import '../styles/global.css';
+
 const { title, description = 'DevOps & SRE Engineer — Portfolio & Resume Site' } = Astro.props;
 const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
 ---
