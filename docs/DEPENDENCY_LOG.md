@@ -7,10 +7,10 @@ A running record of dependency catch-up work: what changed, why, how it was veri
 | Step | Change | Status |
 |------|--------|--------|
 | 1 | Clear the Dependabot/Trivy backlog | Done: #105, #113, #114 |
-| 2 | Tailwind CSS 3 → 4 (drop `@astrojs/tailwind`) | This PR |
-| 3 | Astro 5.18.2 → 7.x | Next. Unblocked by step 2 |
-| 4 | Remove the Astro `.trivyignore` entries and the `dependabot.yml` astro ignore | With step 3 |
-| 5 | Dependabot `groups` so updates arrive as one PR per ecosystem | After step 3 |
+| 2 | Tailwind CSS 3 → 4 (drop `@astrojs/tailwind`) | Done: #115 |
+| 3 | Astro 5.18.2 → 7.5.2 | This PR |
+| 4 | Remove the Astro `.trivyignore` entries and the `dependabot.yml` astro ignore | This PR |
+| 5 | Dependabot `groups` so updates arrive as one PR per ecosystem | Next |
 | 6 | TypeScript 5.9 → 7.x | Once `@astrojs/check` supports it |
 
 ### Known blockers (waiting on upstream)
@@ -19,7 +19,27 @@ A running record of dependency catch-up work: what changed, why, how it was veri
 
 ---
 
-## 2026-12-19: Tailwind CSS 3.4.19 → 4.3.5
+## 2026-12-19: Astro 5.18.2 → 7.5.2
+
+**Why:** Astro 5 had a critical advisory (GHSA-26w7-cxv4-gfx2, AVIF image RCE) plus two older CVEs on `.trivyignore`, about eight lower-severity Astro alerts, and a high-severity `zod` alert. Zod 3.25 is pulled in by Astro 5, and the fix only exists in Zod 4.
+
+**Changes**
+- `astro` ^5.18.2 → ^7.5.2. This brings Vite 6 → 8 and Zod 3.25 → 4.6.7, and the dependency tree shrinks by about 80 packages.
+- `astro.config.mjs`:
+  - `compressHTML: true` keeps Astro 5/6 whitespace handling. Astro 7's new default, `'jsx'`, drops spaces between adjacent inline elements.
+  - `vite.build.cssTarget` is set to Tailwind v4's supported browsers. Astro 7's Lightning CSS minifier defaults to `esnext`, which can strip prefixes such as `-webkit-backdrop-filter`, used by the nav's `backdrop-blur`.
+- Removed `.trivyignore` entries CVE-2026-50146, CVE-2026-54299 and GHSA-26w7-cxv4-gfx2. Only the two accepted AWS IaC findings remain.
+- Removed the `astro` ignore from `dependabot.yml`, so Astro updates flow normally again. This also stops the weekly failing Dependabot security jobs for astro and zod.
+- Node: Astro 7 needs ≥ 22.23.4. CI's `node-version: 22` resolves to 22.24.0, so no workflow change is needed.
+
+**Verified**
+- `astro check`: 0 errors / warnings / hints. Build succeeds. Trivy HIGH/CRITICAL: 0 **with no Astro exceptions**. All severities: 16 → 3, the remaining 3 being the css-what blocker.
+- Compared with the Astro 5 build: same output files; visible text identical character for character; inline-element whitespace unchanged; 0 layout and 0 color differences across all 289 elements at 1024px and 375px, light and dark.
+- Theme toggle and localStorage persistence work, with no console errors. The GA snippet renders correctly with `define:vars` when `PUBLIC_GA_MEASUREMENT_ID` is set.
+
+---
+
+## 2026-12-19: Tailwind CSS 3.4.19 → 4.3.5 (#115)
 
 **Why:** `@astrojs/tailwind` has not been updated past 6.0.2 and only supports `astro` ≤ 5 and `tailwindcss` 3. It was the only thing keeping the site on Astro 5, which carries a critical advisory (GHSA-26w7-cxv4-gfx2) and a high-severity `zod` alert that only Astro 7 fixes.
 

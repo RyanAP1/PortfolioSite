@@ -6,8 +6,6 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    ignore:
-      - dependency-name: "astro"
     open-pull-requests-limit: 10
     labels:
       - dependencies
