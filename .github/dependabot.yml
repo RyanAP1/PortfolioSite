@@ -12,6 +12,16 @@ updates:
       - npm
     commit-message:
       prefix: "deps(npm):"
+    # Trivy scans the whole lockfile, so separate PRs each fail on the
+    # vulnerabilities the others fix. Grouping lets one PR carry every fix.
+    # Major version bumps still arrive as their own PRs.
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+      npm-minor-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
 
   # Terraform provider dependencies
   - package-ecosystem: terraform
@@ -38,3 +48,6 @@ updates:
       - ci
     commit-message:
       prefix: "deps(actions):"
+    groups:
+      actions:
+        patterns: ["*"]
