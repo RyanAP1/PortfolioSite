@@ -10,12 +10,32 @@ A running record of dependency catch-up work: what changed, why, how it was veri
 | 2 | Tailwind CSS 3 → 4 (drop `@astrojs/tailwind`) | Done: #115 |
 | 3 | Astro 5.18.2 → 7.5.2 | Done: #116 |
 | 4 | Remove the Astro `.trivyignore` entries and the `dependabot.yml` astro ignore | Done: #116 |
-| 5 | Dependabot `groups` so updates arrive as one PR per ecosystem | This PR |
+| 5 | Dependabot `groups` so updates arrive as one PR per ecosystem | Done: #119 |
 | 6 | TypeScript 5.9 → 7.x | Once `@astrojs/check` supports it |
 
 ### Known blockers (waiting on upstream)
 
-- **css-what 7.0.0** (3 medium alerts, fix in 8.1.0): comes in through `svgo@4.1.0` → `css-select@6`. No svgo release uses css-what 8 yet. This is also why the daily Dependabot security job for css-what fails. Build-time only.
+- **TypeScript 7** (#120): `@astrojs/check` 0.9.12 only accepts TypeScript 5 or 6, so `npm ci` fails. No security impact.
+- **svgo 4.1.0** still depends on the vulnerable `css-select@6` / `css-what@7`. Worked around with an `overrides` entry in `site/package.json`. Remove it once svgo depends on `css-select` 7 and `css-what` 8 itself.
+
+### Pins to maintain by hand
+
+`overrides` in `site/package.json`: `sharp`, and `svgo` → `css-select` / `css-what`.
+
+---
+
+## 2026-12-28: svgo overrides and Astro 7.5.3
+
+**Why:** New `domutils` advisories (2 high, 4 medium) made Trivy fail on every PR, including the routine Astro patch #121. `domutils` and `css-what` both come in only through svgo, which has no fixed release.
+
+**Changes**
+- `overrides` for svgo: `css-select` 6 → 7 and `css-what` 7 → 8.1. This also brings `domutils` 3.2.2 → 4.1.2.
+- `astro` 7.5.2 → 7.5.3 (#121).
+
+**Verified**
+- Trivy: 0 findings at any severity (was 9). `astro check`: 0 errors / warnings / hints. Build succeeds.
+- Built HTML and CSS match the live dev site, apart from the Astro version tag.
+- The overrides cross major versions, so svgo was run old vs new on 2,352 plugin/selector/input combinations. The only difference is that `rect:hover` in `removeAttributesBySelector` crashed before and now works.
 
 ---
 
